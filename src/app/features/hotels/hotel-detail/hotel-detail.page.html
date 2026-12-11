@@ -1,0 +1,195 @@
+<section class="page-placeholder">
+      <app-request-state
+        [loading]="loading()"
+        [error]="error()"
+        [showRetry]="!!error()"
+        (retry)="loadHotel()"
+      />
+
+      @if (hotel(); as h) {
+        <nav class="breadcrumb">
+          <a routerLink="/">Home</a> / <a routerLink="/hotels">Hotels</a> /
+          <span>{{ h.name }}</span>
+        </nav>
+
+        <div class="hero">
+          <img [src]="h.featuredImage || ''" [alt]="h.name || ''" />
+          <div>
+            <h1>{{ h.name }}</h1>
+            <p class="meta">{{ h.city }} · {{ h.address }}</p>
+          </div>
+        </div>
+
+        <div class="rooms-head">
+          <div>
+            <h2>Rooms at this hotel</h2>
+            <p class="muted">{{ displayedRooms().length }} of {{ h.rooms.length }} rooms shown</p>
+          </div>
+          <button type="button" class="filter-btn" (click)="openFilters()" aria-haspopup="dialog">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 6H20M7 12H17M10 18H14"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            Filters
+            @if (activeFilterCount() > 0) {
+              <span class="badge">{{ activeFilterCount() }}</span>
+            }
+          </button>
+        </div>
+
+        <app-request-state
+          [loading]="roomsLoading()"
+          [error]="roomsError()"
+          [showRetry]="!!roomsError()"
+          (retry)="applyRoomFilters()"
+        />
+
+        @if (!roomsLoading() && !roomsError()) {
+          @if (!displayedRooms().length) {
+            <p class="muted">
+              No rooms match your filters. Try resetting or widening your criteria.
+            </p>
+          }
+          <div class="rooms">
+            @for (room of displayedRooms(); track room.id) {
+              <article
+                class="room glass-surface"
+                [class.room--selected]="selectedRoom()?.id === room.id"
+              >
+                <img [src]="roomImage(room)" [alt]="room.name || 'Room'" loading="lazy" />
+                <div class="room__info">
+                  <h3>{{ room.name }}</h3>
+                  <p>
+                    Up to {{ room.maximumGuests }} guests ·
+                    {{ room.available ? 'Available' : 'Unavailable' }}
+                  </p>
+                  <p class="price">{{ room.pricePerNight | currency }}/ night</p>
+                  <button type="button" class="book" (click)="selectRoom(room)">
+                    Book this room
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      }
+
+      @if (selectedRoom(); as room) {
+        <div class="booking-layer">
+          <button
+            type="button"
+            class="booking-backdrop"
+            aria-label="Close reservation"
+            (click)="closeBooking()"
+          ></button>
+          <div
+            class="booking-modal glass-surface"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="booking-sheet-title"
+            (click)="$event.stopPropagation()"
+          >
+            <div class="booking-modal__glow" aria-hidden="true"></div>
+            <header class="booking-modal__head">
+              <div class="booking-modal__titles">
+                <p class="booking-modal__eyebrow">Secure reservation</p>
+                <h2 id="booking-sheet-title">
+                  Reserve <span class="booking-modal__room">{{ room.name }}</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                class="booking-modal__close"
+                aria-label="Close"
+                (click)="closeBooking()"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M6 6L18 18M18 6L6 18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </header>
+
+            <div class="booking-modal__meta">
+              <span class="booking-modal__pill">{{ room.pricePerNight | currency }} / night</span>
+              <span class="booking-modal__pill">Up to {{ room.maximumGuests }} guests</span>
+              <span
+                class="booking-modal__pill booking-modal__pill--status"
+                [class.booking-modal__pill--ok]="room.available"
+              >
+                {{ room.available ? 'Available' : 'Limited availability' }}
+              </span>
+            </div>
+
+            <form class="booking-form" (ngSubmit)="submitBooking()">
+              <div class="booking-form__dates">
+                <label>
+                  <span>Check-in</span>
+                  <input type="datetime-local" name="checkIn" [(ngModel)]="checkIn" required />
+                </label>
+                <label>
+                  <span>Check-out</span>
+                  <input type="datetime-local" name="checkOut" [(ngModel)]="checkOut" required />
+                </label>
+              </div>
+              <label>
+                <span>Your name</span>
+                <input
+                  type="text"
+                  name="customerName"
+                  [(ngModel)]="customerName"
+                  placeholder="Full name"
+                  required
+                />
+              </label>
+              <label>
+                <span>Phone</span>
+                <input
+                  type="tel"
+                  name="customerPhone"
+                  [(ngModel)]="customerPhone"
+                  placeholder="+995 …"
+                  required
+                />
+              </label>
+
+              @if (bookingError()) {
+                <p class="form-error" role="alert">{{ bookingError() }}</p>
+              }
+              @if (bookingSuccess()) {
+                <p class="form-success" role="status">
+                  {{ bookingSuccessMessage() }}
+                  <a routerLink="/booking" (click)="closeBooking()">My Bookings</a>
+                </p>
+              }
+
+              <div class="booking-form__actions">
+                <button type="button" class="btn-cancel" (click)="closeBooking()">Cancel</button>
+                <button type="submit" class="submit" [disabled]="bookingLoading()">
+                  {{ bookingLoading() ? 'Booking…' : 'Confirm booking' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+
+      <app-room-filter-drawer
+        [open]="filterOpen()"
+        [roomTypes]="roomTypes()"
+        [criteria]="filterCriteria()"
+        [checkIn]="filterCheckIn()"
+        [checkOut]="filterCheckOut()"
+        (close)="closeFilters()"
+        (apply)="onFilterApply($event)"
+        (reset)="onFilterReset()"
+      />
+    </section>

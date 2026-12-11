@@ -1,0 +1,30 @@
+    :host {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .verdant-hotel-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .verdant-hotel-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 100%, rgba(31, 175, 122, 0.25), transparent 60%);
+    }
+
+    @media (max-width: 700px) {
+      .verdant-hotel-glow {
+        background: radial-gradient(ellipse at 50% 35%, rgba(31, 175, 122, 0.22), transparent 55%);
+      }
+    }

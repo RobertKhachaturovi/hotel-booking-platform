@@ -1,0 +1,75 @@
+@if (open()) {
+      <div class="backdrop" (click)="close.emit()" aria-hidden="true"></div>
+      <aside
+        class="drawer glass-surface"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="room-filter-title"
+      >
+        <header class="drawer__head">
+          <div>
+            <p class="eyebrow">Refine results</p>
+            <h2 id="room-filter-title">Filter Rooms</h2>
+          </div>
+          <button type="button" class="close" aria-label="Close filters" (click)="close.emit()">
+            ✕
+          </button>
+        </header>
+
+        <form class="drawer__form" (ngSubmit)="onApply()">
+          <label>
+            <span>Room type</span>
+            <select [(ngModel)]="draft.roomTypeId" name="roomTypeId">
+              <option [ngValue]="null">Any type</option>
+              @for (type of roomTypes(); track type.id) {
+                <option [ngValue]="type.id">{{ type.name }}</option>
+              }
+            </select>
+          </label>
+
+          <fieldset>
+            <legend>Price per night</legend>
+            <div class="range-row">
+              <label>
+                <span>From</span>
+                <input type="number" min="0" [(ngModel)]="draft.priceFrom" name="priceFrom" />
+              </label>
+              <label>
+                <span>To</span>
+                <input type="number" min="0" [(ngModel)]="draft.priceTo" name="priceTo" />
+              </label>
+            </div>
+          </fieldset>
+
+          <label>
+            <span>Guest capacity (min.)</span>
+            <input
+              type="number"
+              min="1"
+              max="20"
+              [(ngModel)]="draft.minimumGuests"
+              name="minimumGuests"
+              placeholder="e.g. 2"
+            />
+          </label>
+
+          <fieldset>
+            <legend>Stay dates (availability)</legend>
+            <label>
+              <span>Check-in</span>
+              <input type="datetime-local" [(ngModel)]="checkInLocal" name="checkIn" />
+            </label>
+            <label>
+              <span>Check-out</span>
+              <input type="datetime-local" [(ngModel)]="checkOutLocal" name="checkOut" />
+            </label>
+            <p class="hint">Uses <code>POST /api/Rooms/GetFiltered</code> when dates are set.</p>
+          </fieldset>
+
+          <div class="drawer__actions">
+            <button type="submit" class="apply">Apply Filters</button>
+            <button type="button" class="reset" (click)="onReset()">Reset</button>
+          </div>
+        </form>
+      </aside>
+    }

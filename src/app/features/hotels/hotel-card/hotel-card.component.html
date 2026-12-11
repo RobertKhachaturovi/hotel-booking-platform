@@ -1,0 +1,13 @@
+<article class="hotel-card glass-surface">
+      <a [routerLink]="['/hotels', hotel().id]" class="hotel-card__media">
+        <img [src]="hotel().featuredImage || ''" [alt]="hotel().name || 'Hotel'" loading="lazy" />
+      </a>
+      <div class="hotel-card__body">
+        <h3>
+          <a [routerLink]="['/hotels', hotel().id]">{{ hotel().name }}</a>
+        </h3>
+        <p class="city">{{ hotel().city }}</p>
+        <p class="address">{{ hotel().address }}</p>
+        <a class="details" [routerLink]="['/hotels', hotel().id]">View Details →</a>
+      </div>
+    </article>

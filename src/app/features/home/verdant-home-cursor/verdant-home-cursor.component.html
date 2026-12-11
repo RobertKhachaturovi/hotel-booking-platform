@@ -1,0 +1,74 @@
+@if (active()) {
+      <div class="verdant-cursor-layer" aria-hidden="true">
+        <div
+          class="spotlight"
+          [style.transform]="'translate(' + spotX() + 'px,' + spotY() + 'px)'"
+        ></div>
+
+        <div class="trail">
+          @for (p of trail(); track p.id) {
+            <span
+              class="trail__particle"
+              [class.trail__particle--leaf]="p.kind === 'leaf'"
+              [style.left.px]="p.x"
+              [style.top.px]="p.y"
+              [style.width.px]="p.size"
+              [style.height.px]="p.size"
+              [style.opacity]="p.opacity"
+              [style.transform]="'translate(-50%, -50%) scale(' + p.scale + ')'"
+            ></span>
+          }
+        </div>
+
+        @for (r of ripples(); track r.id) {
+          <span
+            class="ripple"
+            [style.left.px]="r.x"
+            [style.top.px]="r.y"
+            [style.--ripple-scale]="r.scale"
+            [style.opacity]="r.opacity"
+          ></span>
+        }
+
+        <div
+          class="ring"
+          [class.ring--expanded]="frame() === 'link' || frame() === 'drag' || frame() === 'card'"
+          [class.ring--filled]="frame() === 'link'"
+          [style.transform]="ringTransform()"
+        >
+          @if (frame() === 'link' && ringLabel()) {
+            <span class="ring__label">{{ ringLabel() }}</span>
+          }
+          @if (frame() === 'drag') {
+            <span class="ring__label ring__label--drag">
+              <span class="ring__arrows" aria-hidden="true">↻</span>
+              Drag
+            </span>
+          }
+          @if (frame() === 'card') {
+            <span class="ring__label ring__label--card">View Rooms</span>
+          }
+        </div>
+
+        <div class="cursor-main" [style.transform]="mainTransform()">
+          @if (frame() === 'input') {
+            <span class="cursor-bar"></span>
+          } @else if (frame() === 'card') {
+            <div class="cursor-key" [class.cursor-key--fast]="spinFast()">
+              <div class="cursor-key__blade"></div>
+              <div class="cursor-key__bow"></div>
+              <div class="cursor-key__shaft"></div>
+            </div>
+          } @else if (frame() !== 'drag') {
+            <div class="cursor-tower" [class.cursor-tower--fast]="spinFast()">
+              <div class="cursor-tower__halo"></div>
+              <div class="cursor-tower__body">
+                <div class="cursor-tower__roof"></div>
+                <div class="cursor-tower__glass"></div>
+                <div class="cursor-tower__base"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }

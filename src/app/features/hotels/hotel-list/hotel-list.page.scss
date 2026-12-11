@@ -1,0 +1,66 @@
+    .list-hero {
+      border-bottom: 1px solid rgba(120, 255, 190, 0.15);
+      background: linear-gradient(135deg, #04120d, #072218);
+      padding-top: 1rem;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #5cffb1;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      margin: 0.5rem 0;
+    }
+
+    .muted {
+      color: var(--verdant-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--verdant-muted);
+    }
+
+    select {
+      min-width: 12rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(120, 255, 190, 0.2);
+      background: rgba(8, 38, 27, 0.85);
+      color: var(--verdant-text);
+      padding: 0.65rem 0.85rem;
+    }
+
+    .back {
+      color: #5cffb1;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }

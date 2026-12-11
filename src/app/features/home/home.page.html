@@ -1,0 +1,134 @@
+<div class="home-cursor-root" lang="ka">
+  <app-verdant-hotel-canvas />
+  <p class="scroll-hint" [style.opacity]="hintVisible() ? 1 : 0">SCROLL ↓</p>
+  <app-verdant-home-cursor />
+
+  <div class="home-scroll">
+    @for (block of journey(); track journeyTrackKey(block, $index)) {
+    @switch (block.kind) {
+    @case ('hero') {
+    <section class="home-stage home-stage--center home-stage--hero" data-cursor-zone="hero-hotel"
+      (pointerdown)="onHeroDragStart($event)">
+      <div class="hero-block">
+        <h1 class="hero-verdant">VERDANT</h1>
+        <p class="hero-sub">ფუფუნება სიმწვანის გულში</p>
+        <p class="hero-hint">სქროლით გადაინავი · ტაძარი მარჯვნივ</p>
+      </div>
+    </section>
+    }
+
+    @case ('story') {
+    <section class="home-stage home-stage--story" [class.home-stage--end]="block.beat.align === 'end'">
+      <article class="story-card glass-surface journey-in">
+        <h2>{{ block.beat.title }}</h2>
+        <p>{{ block.beat.body }}</p>
+        @if (block.beat.gold) {
+        <span class="gold">{{ block.beat.gold }}</span>
+        }
+      </article>
+    </section>
+    }
+
+    @case ('hotels-loading') {
+    <section class="home-stage home-stage--end journey-hotel-stage">
+      <div class="journey-hotel-wrap journey-in">
+        <span class="journey-step">…</span>
+        <div class="hotel-skeleton glass-surface" aria-busy="true">
+          <div class="hotel-skeleton__media"></div>
+          <div class="hotel-skeleton__line"></div>
+          <div class="hotel-skeleton__line hotel-skeleton__line--short"></div>
+        </div>
+        <p class="journey-caption">ჰოტელები იტვირთება…</p>
+      </div>
+    </section>
+    }
+
+    @case ('hotels-error') {
+    <section class="home-stage home-stage--center">
+      <div class="journey-hotel-wrap journey-in">
+        <app-request-state [error]="hotelsError()" [showRetry]="true" (retry)="loadHotels()" />
+      </div>
+    </section>
+    }
+
+    @case ('hotels-strip') {
+    <section class="home-stage home-stage--compact hotels-strip" id="hotels">
+      <div class="hotels-strip__inner journey-in">
+        <h2 class="hotels-strip__title">რჩეული ჰოტელები</h2>
+        <div class="hotels-strip__grid">
+          @for (hotel of block.hotels; track hotel.id; let i = $index) {
+          <div class="hotels-strip__item">
+            <span class="journey-step journey-step--inline">{{ hotelStepLabel(i) }}</span>
+            <app-hotel-card [hotel]="hotel" />
+          </div>
+          }
+        </div>
+      </div>
+    </section>
+    }
+
+    @case ('hotel') {
+    <section class="home-stage journey-hotel-stage" [class.home-stage--end]="hotelAlign(block.index) === 'end'"
+      [attr.data-journey-index]="block.index">
+      <div class="journey-row" [class.journey-row--flip]="hotelAlign(block.index) === 'start'">
+        <p class="journey-whisper" aria-hidden="true">{{ stageWhisper(block) }}</p>
+        <div class="journey-hotel-wrap journey-in" [style.animation-delay.ms]="block.index * 80">
+          <span class="journey-step">{{ hotelStepLabel(block.index) }}</span>
+          <app-hotel-card [hotel]="block.hotel" />
+          <p class="journey-caption">{{ block.hotel.city }} · რჩეული</p>
+        </div>
+      </div>
+    </section>
+    }
+
+    @case ('book') {
+    <section class="home-stage home-stage--center" id="book">
+      <div class="book-block journey-in">
+        <h2 class="book-title">შენი ოთახი გელოდება</h2>
+        <p class="book-lead">აირჩიე ჰოტელი, გაფილტრე ოთახები და დაჯავშნე წამებში.</p>
+        <a class="btn-primary" routerLink="/hotels">ოთახების ნახვა</a>
+        <a class="btn-ghost" routerLink="/booking">ჩემი დაჯავშნები</a>
+      </div>
+    </section>
+    }
+
+    @case ('footer') {
+    <section class="home-stage home-stage--footer" id="cities">
+      <div class="footer-panel glass-surface journey-in">
+        <div class="footer-panel__section">
+          <h2>ქალაქები</h2>
+          <app-request-state [loading]="citiesLoading()" [error]="citiesError()" [showRetry]="!!citiesError()"
+            (retry)="loadCities()" [empty]="!citiesLoading() && !citiesError() && cities().length === 0"
+            emptyMessage="ქალაქები ვერ ჩაიტვირთა." />
+          @if (!citiesLoading() && !citiesError()) {
+          <div class="chips">
+            @for (city of cities(); track city) {
+            <a class="chip" [routerLink]="['/hotels']" [queryParams]="{ city }">{{ city }}</a>
+            }
+          </div>
+          }
+        </div>
+
+        <div class="footer-panel__section experience" id="rooms">
+          <p class="eyebrow">✦ გამოცდილება</p>
+          <h2>ოთახის კატეგორიები</h2>
+          <app-request-state [loading]="roomTypesLoading()" [error]="roomTypesError()" [showRetry]="!!roomTypesError()"
+            (retry)="loadRoomTypes()" [empty]="!roomTypesLoading() && !roomTypesError() && roomTypes().length === 0"
+            emptyMessage="ტიპები ვერ ჩაიტვირთა." />
+          @if (!roomTypesLoading() && !roomTypesError()) {
+          <div class="room-chip-row">
+            @for (type of roomTypes(); track type.id) {
+            <a class="chip chip--room" routerLink="/hotels">{{ type.name }}</a>
+            }
+          </div>
+          }
+        </div>
+
+        <a class="btn-primary footer-all" routerLink="/hotels">ყველა ჰოტელი</a>
+      </div>
+    </section>
+    }
+    }
+    }
+  </div>
+</div>

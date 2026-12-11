@@ -1,0 +1,65 @@
+    .eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #5cffb1;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+    }
+
+    .muted {
+      color: var(--verdant-muted);
+    }
+
+    code {
+      font-size: 0.85em;
+    }
+
+    .list {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .card {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: 1rem;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      margin: 0;
+    }
+
+    .price {
+      color: #d9b96a;
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+
+    .cancel {
+      align-self: center;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 80, 80, 0.35);
+      background: rgba(255, 80, 80, 0.15);
+      color: #ff9090;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+    }
+
+    .cancel:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .action-error {
+      margin-top: 1rem;
+      color: #ff9090;
+    }

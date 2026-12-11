@@ -1,0 +1,45 @@
+<section class="page-placeholder">
+      <p class="eyebrow">Your private itinerary</p>
+      <h1>My Reservations</h1>
+      <p class="muted">Live data from <code>/api/Booking</code></p>
+
+      <app-request-state
+        [loading]="loading()"
+        [error]="error()"
+        [showRetry]="!!error()"
+        (retry)="reload()"
+        [empty]="!loading() && !error() && bookings().length === 0"
+        emptyMessage="No bookings returned from the API."
+      />
+
+      @if (!loading() && !error()) {
+        <div class="list">
+          @for (booking of bookings(); track booking.id) {
+            <article class="card glass-surface">
+              <div>
+                <h3>Booking #{{ booking.id }}</h3>
+                <p class="muted">Room ID {{ booking.roomID }}</p>
+                <p>
+                  {{ booking.checkInDate | date: 'mediumDate' }} →
+                  {{ booking.checkOutDate | date: 'mediumDate' }}
+                </p>
+                <p>{{ booking.customerName }} · {{ booking.customerPhone }}</p>
+                <p class="price">{{ booking.totalPrice | currency }}</p>
+              </div>
+              <button
+                type="button"
+                class="cancel"
+                [disabled]="deletingId() === booking.id"
+                (click)="cancel(booking)"
+              >
+                {{ deletingId() === booking.id ? 'Cancelling…' : 'Cancel' }}
+              </button>
+            </article>
+          }
+        </div>
+      }
+
+      @if (actionError()) {
+        <p class="action-error">{{ actionError() }}</p>
+      }
+    </section>
